@@ -145,7 +145,7 @@ All variables are optional and prefixed with `NKD_`.
 | `NKD_CORS_ORIGINS` | `http://localhost:5173` | Comma-separated (or JSON list) of allowed browser origins. |
 | `NKD_RATE_LIMIT_REQUESTS` | `30` | Max `/info` + `/download` requests per client IP per window (thumbnails get 5×). |
 | `NKD_RATE_LIMIT_WINDOW_SECONDS` | `60` | Rate-limit window length. |
-| `NKD_TRUST_PROXY_HEADERS` | `false` | Use the first `X-Forwarded-For` address as client IP. Enable **only** behind a trusted proxy. |
+| `NKD_TRUST_PROXY_HEADERS` | `false` | Use the last `X-Forwarded-For` address (the one appended by your proxy) as client IP. Enable **only** behind a single trusted reverse proxy. |
 | `NKD_MAX_URL_LENGTH` | `2048` | Maximum accepted URL length. |
 | `NKD_MAX_FILESIZE_MB` | `500` | Options larger than this are hidden and downloads are aborted. |
 | `NKD_MAX_CONCURRENT_DOWNLOADS` | `3` | Simultaneous server-side downloads; extra requests wait up to 10 s, then get `503`. |

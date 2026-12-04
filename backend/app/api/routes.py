@@ -33,7 +33,11 @@ def client_ip(request: Request) -> str:
     if settings.trust_proxy_headers:
         forwarded = request.headers.get("x-forwarded-for")
         if forwarded:
-            return forwarded.split(",")[0].strip()
+            # The proxy appends the address it saw, so the last entry is the only trustworthy one;
+            # earlier entries may be forged by the client.
+            last = forwarded.split(",")[-1].strip()
+            if last:
+                return last
     return request.client.host if request.client else "unknown"
 
 

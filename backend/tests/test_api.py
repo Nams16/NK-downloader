@@ -73,6 +73,21 @@ def test_rate_limiting(make_client):
     assert int(response.headers["retry-after"]) >= 1
 
 
+def test_rate_limit_uses_proxy_appended_address(make_client):
+    client = make_client(rate_limit_requests=1, trust_proxy_headers=True)
+
+    def post(forwarded: str):
+        return client.post("/api/v1/info", json={"url": YT_URL}, headers={"X-Forwarded-For": forwarded})
+
+    first = post("1.1.1.1, 9.9.9.9")
+    assert first.status_code == 200
+    # Spoofing the leading entry must not yield a fresh rate-limit bucket.
+    spoofed = post("2.2.2.2, 9.9.9.9")
+    assert spoofed.status_code == 429
+    other = post("8.8.8.8")
+    assert other.status_code == 200
+
+
 def test_download_streams_file_and_cleans_up(make_client, settings):
     client = make_client(download_hook=write_file_hook())
     response = client.get("/api/v1/download", params={"url": YT_URL, "option": "p:18"})
